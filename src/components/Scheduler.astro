@@ -1,0 +1,207 @@
+---
+import { TASKS, TOTAL, POLICIES, schedule, finish, averageWait, edges } from '../lib/schedule';
+
+const initial = schedule('fcfs');
+---
+
+<day-scheduler style={`--total:${TOTAL}`}>
+  <fieldset>
+    <legend>Five tasks, one of me. Pick who goes first.</legend>
+    <div class="options">
+      {
+        Object.entries(POLICIES).map(([value, { label }]) => (
+          <label>
+            <input type="radio" name="policy" value={value} checked={value === 'fcfs'} />
+            <span>{label}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="chart" aria-hidden="true">
+    {
+      TASKS.map((task, t) => (
+        <div class={`row task-${t}`}>
+          <span class="name">{task.name}</span>
+          <div class="lane">
+            <i class="wait" style={`--from:${task.arrives};--to:${finish(initial[t])}`} />
+            {initial[t].map((slot, i) => (
+              <i class="hour" data-edge={edges(initial[t], i)} style={`--slot:${slot}`} />
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <p class="result" aria-live="polite">
+    <span data-note>{POLICIES.fcfs.note}</span>
+    <strong>Average wait: <span data-wait>{averageWait(initial).toFixed(1)}</span> hours.</strong>
+  </p>
+</day-scheduler>
+
+<script>
+  import { POLICIES, schedule, finish, averageWait, edges, TASKS } from '../lib/schedule';
+  import type { Policy } from '../lib/schedule';
+
+  class DayScheduler extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('change', (event) => {
+        this.show((event.target as HTMLInputElement).value as Policy);
+      });
+      // Browsers can restore a previously chosen option on reload.
+      const chosen = this.querySelector<HTMLInputElement>('input:checked');
+      if (chosen && chosen.value !== 'fcfs') this.show(chosen.value as Policy);
+    }
+
+    show(policy: Policy) {
+      const all = schedule(policy);
+      this.querySelectorAll('.lane').forEach((lane, t) => {
+        const wait = lane.querySelector<HTMLElement>('.wait')!;
+        wait.style.setProperty('--from', String(TASKS[t].arrives));
+        wait.style.setProperty('--to', String(finish(all[t])));
+        lane.querySelectorAll<HTMLElement>('.hour').forEach((hour, i) => {
+          hour.style.setProperty('--slot', String(all[t][i]));
+          hour.dataset.edge = edges(all[t], i);
+        });
+      });
+      this.querySelector('[data-note]')!.textContent = POLICIES[policy].note;
+      this.querySelector('[data-wait]')!.textContent = averageWait(all).toFixed(1);
+    }
+  }
+  customElements.define('day-scheduler', DayScheduler);
+</script>
+
+<style>
+  day-scheduler {
+    display: block;
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  legend {
+    padding: 0;
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block: 1rem 2rem;
+  }
+  .options label {
+    position: relative;
+    cursor: pointer;
+  }
+  .options input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .options span {
+    display: block;
+    padding: 0.5rem 0.9rem;
+    border: 2px solid var(--ink);
+    border-radius: 0.4rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .options label:hover span {
+    background: var(--tint);
+  }
+  .options input:checked + span {
+    background: var(--ink);
+    color: var(--ground);
+  }
+  .options input:focus-visible + span {
+    outline: 3px solid var(--link);
+    outline-offset: 3px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    align-items: center;
+  }
+  .name {
+    font-weight: 600;
+  }
+  .lane {
+    position: relative;
+    height: 3.25rem;
+    background: repeating-linear-gradient(
+      to right,
+      var(--grid) 0 1px,
+      transparent 1px calc(100% / var(--total))
+    );
+  }
+  .hour,
+  .wait {
+    position: absolute;
+    left: 0;
+    width: calc(100% / var(--total));
+  }
+  .hour {
+    top: 0.3rem;
+    bottom: 0.3rem;
+    /* The extra half pixel hides seams between neighbouring hours. */
+    width: calc(100% / var(--total) + 0.5px);
+    transform: translateX(calc(var(--slot) * (100% - 0.5px)));
+    background: var(--color);
+    transition: transform 600ms cubic-bezier(0.3, 1.2, 0.4, 1);
+  }
+  .hour[data-edge~='start'] {
+    border-start-start-radius: 0.4rem;
+    border-end-start-radius: 0.4rem;
+  }
+  .hour[data-edge~='end'] {
+    border-start-end-radius: 0.4rem;
+    border-end-end-radius: 0.4rem;
+  }
+  .wait {
+    top: calc(50% - 2px);
+    height: 4px;
+    left: calc(var(--from) * 100% / var(--total));
+    width: calc((var(--to) - var(--from)) * 100% / var(--total));
+    background: var(--color);
+    opacity: 0.45;
+  }
+  .task-0 { --color: var(--marigold); }
+  .task-1 { --color: var(--jamun); }
+  .task-2 { --color: var(--gulabi); }
+  .task-3 { --color: var(--neem); }
+  .task-4 { --color: var(--sky); }
+
+  .result {
+    margin-block: 1.25rem 0;
+    min-height: 3.2em;
+  }
+  .result strong {
+    display: block;
+  }
+
+  @media (max-width: 40rem) {
+    .row {
+      grid-template-columns: 1fr;
+      margin-bottom: 0.4rem;
+    }
+    .name {
+      font-size: var(--step--1);
+    }
+    .lane {
+      height: 2.5rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hour {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/site';
+
+interface Props {
+  entries: CollectionEntry<'blog'>[] | CollectionEntry<'projects'>[];
+  showDate?: boolean;
+}
+const { entries, showDate = false } = Astro.props;
+---
+
+<ul class="entries" role="list">
+  {
+    entries.map(({ id, collection, data }) => (
+      <li>
+        <a href={`/${collection}/${id}/`}>{data.title}</a>
+        {data.draft && <span class="draft">Draft</span>}
+        <p>{data.description}</p>
+        {showDate && <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2rem;
+  }
+  a {
+    font-size: var(--step-1);
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  p {
+    margin: 0.3rem 0 0;
+  }
+  time {
+    color: var(--soft);
+    font-size: var(--step--1);
+  }
+</style>

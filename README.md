@@ -1,79 +1,31 @@
-# Welcome to React Router!
+# vaibhavsinghh.in
 
-A modern, production-ready template for building full-stack React applications using React Router.
+Built with [Astro](https://astro.build), served by a Cloudflare Worker.
 
-## Features
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Runs the site at `localhost:4321`, drafts included |
+| `npm run check` | Checks types and post frontmatter |
+| `npm run build` | Builds the site into `dist/`, drafts left out |
+| `npm run deploy` | Builds and publishes to vaibhavsinghh.in |
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+## Add a post
 
-## Getting Started
+Create `src/content/blog/my-post.md`. The file name becomes the address: `/blog/my-post/`.
 
-### Installation
-
-Install the dependencies:
-
-```bash
-npm install
-```
-
-### Development
-
-Start the development server with HMR:
-
-```bash
-npm run dev
-```
-
-Your application will be available at `http://localhost:5173`.
-
-## Previewing the Production Build
-
-Preview the production build locally:
-
-```bash
-npm run preview
-```
-
-## Building for Production
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-## Deployment
-
-Deployment is done using the Wrangler CLI.
-
-To build and deploy directly to production:
-
-```sh
-npm run deploy
-```
-
-To deploy a preview URL:
-
-```sh
-npx wrangler versions upload
-```
-
-You can then promote a version to production after verification or roll it out progressively.
-
-```sh
-npx wrangler versions deploy
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
+```md
+---
+title: My post
+description: One sentence, shown in lists and link previews.
+date: 2027-01-01
+draft: true
 ---
 
-Built with ❤️ using React Router.
+Write here.
+```
+
+Remove `draft: true` to publish it on the next deploy. Name the file `.mdx` to use components inside the post.
+
+## Add a project
+
+Create a file in `src/content/projects/` with the same fields, plus optional `demo` and `code` links.

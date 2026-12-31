@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { getProjects } from '../../lib/site';
+
+const projects = await getProjects();
+---
+
+<Base title="Projects" description="Things Vaibhav Singh has built.">
+  <div class="page">
+    <h1>Projects</h1>
+    <EntryList entries={projects} />
+  </div>
+</Base>

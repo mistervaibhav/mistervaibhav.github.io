@@ -1,13 +1,7 @@
-.DS_Store
-/node_modules/
-*.tsbuildinfo
-
-# React Router
-/.react-router/
-/build/
-
-# Cloudflare
-.mf
+node_modules
+dist
+.astro
 .wrangler
-.dev.vars*
-
+.env*
+.dev.vars
+.DS_Store

@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { getPosts } from '../../lib/site';
+
+const posts = await getPosts();
+---
+
+<Base title="Writing" description="Posts by Vaibhav Singh.">
+  <div class="page">
+    <h1>Writing</h1>
+    {
+      posts.length > 0 ? (
+        <EntryList entries={posts} showDate />
+      ) : (
+        <p>
+          Nothing published yet. <a href="/rss.xml">Follow the RSS feed</a> to get the first post.
+        </p>
+      )
+    }
+  </div>
+</Base>

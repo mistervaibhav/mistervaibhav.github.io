@@ -1,0 +1,58 @@
+---
+import '@fontsource-variable/anek-latin/wdth.css';
+import '../styles/global.css';
+import { SITE } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  article?: boolean;
+}
+const { title, description = SITE.description, article = false } = Astro.props;
+const fullTitle = title ? `${title} – ${SITE.title}` : SITE.title;
+const url = new URL(Astro.url.pathname, Astro.site);
+const links = [
+  { href: '/blog/', label: 'Writing' },
+  { href: '/projects/', label: 'Projects' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={url} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <a class="home" href="/">Vaibhav Singh</a>
+      <nav aria-label="Main">
+        {
+          links.map(({ href, label }) => (
+            <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'true' : undefined}>
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site">
+      <a href={SITE.github}>GitHub</a>
+      <a href="/rss.xml">RSS</a>
+    </footer>
+  </body>
+</html>

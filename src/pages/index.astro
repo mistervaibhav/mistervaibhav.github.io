@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Scheduler from '../components/Scheduler.astro';
+import EntryList from '../components/EntryList.astro';
+import { getPosts, getProjects } from '../lib/site';
+
+const posts = (await getPosts()).slice(0, 5);
+const projects = (await getProjects()).slice(0, 4);
+---
+
+<Base>
+  <section class="intro">
+    <h1>Vaibhav Singh</h1>
+    <p>
+      I’m a software engineer in New Delhi. I write things down here, and put up whatever I’ve been
+      building.
+    </p>
+  </section>
+
+  <section class="toy"><Scheduler /></section>
+
+  <div class="columns">
+    {
+      posts.length > 0 && (
+        <section>
+          <h2>Writing</h2>
+          <EntryList entries={posts} showDate />
+        </section>
+      )
+    }
+    <section>
+      <h2>Projects</h2>
+      <EntryList entries={projects} />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .intro {
+    padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem);
+  }
+  h1 {
+    font-size: var(--step-4);
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    margin-left: -0.04em;
+  }
+  .intro p {
+    max-width: 34rem;
+    margin: 1.5rem 0 0;
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .columns {
+    margin-top: clamp(4rem, 9vw, 7rem);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 4rem;
+  }
+  .columns section {
+    max-width: 36rem;
+  }
+  h2 {
+    margin-bottom: 1.5rem;
+  }
+</style>
